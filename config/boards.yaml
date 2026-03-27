@@ -1,0 +1,429 @@
+# boards.yaml — single source of truth for all board schemas.
+# Column types: text | number | date | status | quantity_with_unit
+# status columns require canonical_values mapping.
+# Cross-board joining: mark columns with cross_board_key: true
+
+boards:
+
+  deal_funnel:
+    monday_board_id: "5027457353"
+    display_name: "Deal Funnel"
+    excel_path: "../data/Deal funnel Data.xlsx"
+    excel_header_row: 0
+    primary_name_col: "deal_name"   # canonical name of the board's main item-name column
+    router_keywords:
+      - deal
+      - pipeline
+      - stage
+      - funnel
+      - win rate
+      - won
+      - lost
+      - dead
+      - revenue
+      - forecast
+      - close
+      - closure
+      - probability
+      - owner
+      - lead
+      - proposal
+      - negotiation
+      - sales
+      - conversion
+      - crm
+    columns:
+      deal_name:
+        monday_id: "name"
+        excel_title: "Deal Name"
+        type: text
+        required: true
+        cross_board_key: true
+      owner_code:
+        monday_id: "color_mm1trwfq"
+        excel_title: "Owner code"
+        type: status
+        aliases: [owner, "sales rep", "BD owner", kam]
+        cross_board_key: true
+        canonical_values: {}   # values are owner codes e.g. OWNER_001 — no normalization needed
+      client_code:
+        monday_id: "dropdown_mm1t8swn"
+        excel_title: "Client Code"
+        type: text
+        aliases: [client, customer, company, account]
+      deal_status:
+        monday_id: "color_mm1tfnpx"
+        excel_title: "Deal Status"
+        type: status
+        required: true
+        canonical_values:
+          Open:    [Open, open, OPEN, Active]
+          Won:     [Won, won, WON, "Closed Won", "Close - Won"]
+          Dead:    [Dead, dead, DEAD, Lost, "Closed Lost"]
+          On Hold: ["On Hold", "on hold", Paused, Hold]
+      close_date_actual:
+        monday_id: "date_mm1tz7vx"
+        excel_title: "Close Date (A)"
+        type: date
+        dead: true
+        note: "91.9% missing — excluded"
+      closure_probability:
+        monday_id: "color_mm1t6n54"
+        excel_title: "Closure Probability"
+        type: status
+        aliases: [probability, "win probability", likelihood, chance]
+        canonical_values:
+          High:   [High, high, H]
+          Medium: [Medium, medium, Med, M]
+          Low:    [Low, low, L]
+      deal_value:
+        monday_id: "numeric_mm1t50am"
+        excel_title: "Masked Deal value"
+        type: number
+        currency: INR
+        aliases: [value, "deal size", "contract value", amount, revenue, price]
+        note: "52.3% missing — pipeline forecasts severely understated"
+      tentative_close_date:
+        monday_id: "date_mm1tsfv9"
+        excel_title: "Tentative Close Date"
+        type: date
+        aliases: ["expected close", "tentative close", "target date"]
+      deal_stage:
+        monday_id: "color_mm1tkcxd"
+        excel_title: "Deal Stage"
+        type: status
+        required: true
+        ordered: true
+        canonical_values:
+          "A. Lead Generated":        ["A. Lead Generated"]
+          "B. Sales Qualified Leads": ["B. Sales Qualified Leads", SQL]
+          "C. Demo Done":             ["C. Demo Done"]
+          "D. Feasibility":           ["D. Feasibility"]
+          "E. Proposal Sent":         ["E. Proposal Sent", "E. Proposal/Commercials Sent"]
+          "F. Negotiations":          ["F. Negotiations"]
+          "G. Project Won":           ["G. Project Won"]
+          "H. Work Order Received":   ["H. Work Order Received", "WO Received"]
+          "I. POC":                   ["I. POC", "Proof of Concept"]
+          "J. Invoice Sent":          ["J. Invoice Sent", "J. Invoice sent"]
+          "K. Amount Accrued":        ["K. Amount Accrued"]
+          "L. Project Lost":          ["L. Project Lost"]
+          "M. On Hold":               ["M. On Hold", "M. Projects On Hold"]
+          "N. Not Relevant Now":      ["N. Not Relevant Now", "N. Not relevant at the moment"]
+          "O. Not Relevant":          ["O. Not Relevant", "O. Not Relevant at all"]
+          "Project Completed":        ["Project Completed"]
+      product_type:
+        monday_id: "color_mm1t470k"
+        excel_title: "Product deal"
+        type: status
+        aliases: [product, "product deal", "product type", "service type"]
+        note: "49.1% missing"
+        canonical_values:
+          "Pure Service":      ["Pure Service"]
+          "Service + Spectra": ["Service + Spectra"]
+          "Spectra Deal":      ["Spectra Deal"]
+          "Hardware":          ["Hardware"]
+          "Dock Bundle":       ["Dock + DMO + Spectra + Service", "Dock + Spectra + Service", "Dock + DMO + Spectra", "Dock + DMO"]
+          "Spectra + DMO":     ["Spectra + DMO"]
+      sector:
+        monday_id: "color_mm1t5ka8"
+        excel_title: "Sector/service"
+        type: status
+        aliases: [sector, service, industry, vertical]
+        cross_board_key: true
+        canonical_values:
+          Mining:       [Mining, mining]
+          Renewables:   [Renewables, renewables, Solar, Wind]
+          Railways:     [Railways, railways, Rail]
+          Powerline:    [Powerline, powerline, Power]
+          Construction: [Construction, construction]
+          Others:       [Others, DSP, Tender, Manufacturing, "Security and Surveillance", Aviation]
+      created_date:
+        monday_id: "date_mm1tn333"
+        excel_title: "Created Date"
+        type: date
+        aliases: [created, "creation date", "date created"]
+
+  work_order:
+    monday_board_id: "5027457356"
+    display_name: "Work Order Tracker"
+    excel_path: "../data/Work_Order_Tracker Data.xlsx"
+    excel_header_row: 1
+    primary_name_col: "deal_name"   # canonical name of the board's main item-name column
+    router_keywords:
+      - "work order"
+      - "wo "
+      - execution
+      - billing
+      - invoice
+      - billed
+      - collected
+      - receivable
+      - ongoing
+      - completed
+      - paused
+      - stuck
+      - delivery
+      - "po "
+      - "purchase order"
+      - contract
+      - amount
+      - gst
+      - quantity
+      - overdue
+      - fulfillment
+      - operations
+      - ops
+    columns:
+      deal_name:
+        monday_id: "name"
+        excel_title: "Deal name masked"
+        type: text
+        required: true
+        cross_board_key: true
+      customer_code:
+        monday_id: "dropdown_mm1tqbx3"
+        excel_title: "Customer Name Code"
+        type: text
+        note: "Uses WOCOMPANY_ scheme — incompatible with Deal Funnel COMPANY scheme"
+      serial_number:
+        monday_id: "dropdown_mm1tzs2r"
+        excel_title: "Serial #"
+        type: text
+        unique: true
+      nature_of_work:
+        monday_id: "color_mm1t5wty"
+        excel_title: "Nature of Work"
+        type: status
+        canonical_values:
+          "One Time":         ["One time Project", "One Time"]
+          "Monthly Contract": ["Monthly Contract"]
+          "Annual Contract":  ["Annual Rate Contract", "Annual Contract"]
+          POC:                ["Proof of Concept", POC]
+      last_executed_month:
+        monday_id: "color_mm1tcdqr"
+        excel_title: "Last executed month of recurring project"
+        type: text
+        note: "92% missing"
+      execution_status:
+        monday_id: "color_mm1tcvpa"
+        excel_title: "Execution Status"
+        type: status
+        required: true
+        canonical_values:
+          Completed:      [Completed]
+          Ongoing:        [Ongoing, "Executed until current month"]
+          "Not Started":  ["Not Started"]
+          Paused:         ["Pause / struck", Pause, Struck, Paused]
+          Partial:        ["Partial Completed"]
+          "Pending Info": ["Details pending from Client"]
+      data_delivery_date:
+        monday_id: "date_mm1tqdts"
+        excel_title: "Data Delivery Date"
+        type: date
+        note: "67% missing"
+      po_date:
+        monday_id: "date_mm1tdbpk"
+        excel_title: "Date of PO/LOI"
+        type: date
+        aliases: ["date of PO", "PO date", "LOI date"]
+      document_type:
+        monday_id: "color_mm1tpj3e"
+        excel_title: "Document Type"
+        type: status
+        canonical_values:
+          "Purchase Order":     ["Purchase Order", PO]
+          "Email Confirmation": ["Email Confirmation", Email]
+          "LOA/LOI":            ["LOA/LOI", LOA, LOI]
+      start_date:
+        monday_id: "date_mm1t8vda"
+        excel_title: "Probable Start Date"
+        type: date
+        aliases: ["probable start", start]
+      end_date:
+        monday_id: "date_mm1tzhqg"
+        excel_title: "Probable End Date"
+        type: date
+        aliases: ["probable end", end, "completion date"]
+      owner_code:
+        monday_id: "color_mm1tncv2"
+        excel_title: "BD/KAM Personnel code"
+        type: status
+        aliases: ["BD/KAM", owner, "sales rep"]
+        cross_board_key: true
+        canonical_values: {}   # owner codes — no normalization needed
+      sector:
+        monday_id: "color_mm1t2nq3"
+        excel_title: "Sector"
+        type: status
+        cross_board_key: true
+        canonical_values:
+          Mining:       [Mining]
+          Renewables:   [Renewables]
+          Railways:     [Railways]
+          Powerline:    [Powerline]
+          Construction: [Construction]
+          Others:       [Others]
+      type_of_work:
+        monday_id: "color_mm1te8y7"
+        excel_title: "Type of Work"
+        type: text
+        aliases: ["work description", scope]
+      skylark_platform:
+        monday_id: "color_mm1txv6s"
+        excel_title: "Is any Skylark software platform part of the client deliverables in this deal?"
+        type: text
+      last_invoice_date:
+        monday_id: "date_mm1tjmkw"
+        excel_title: "Last invoice date"
+        type: date
+      latest_invoice_no:
+        monday_id: "dropdown_mm1tsk3a"
+        excel_title: "latest invoice no."
+        type: text
+      amount_excl_gst:
+        monday_id: "numeric_mm1tj820"
+        excel_title: "Amount in Rupees (Excl of GST) (Masked)"
+        type: number
+        currency: INR
+        aliases: [amount, value, "contract value", "WO value"]
+      amount_incl_gst:
+        monday_id: "numeric_mm1ty5gz"
+        excel_title: "Amount in Rupees (Incl of GST) (Masked)"
+        type: number
+        currency: INR
+        aliases: ["amount with GST", "gross amount"]
+      billed_excl_gst:
+        monday_id: "numeric_mm1twp2y"
+        excel_title: "Billed Value in Rupees (Excl of GST.) (Masked)"
+        type: number
+        currency: INR
+        aliases: [billed, "billed value", invoiced]
+        note: "35.8% missing"
+      billed_incl_gst:
+        monday_id: "numeric_mm1t6g54"
+        excel_title: "Billed Value in Rupees (Incl of GST.) (Masked)"
+        type: number
+        currency: INR
+      collected_amount:
+        monday_id: "numeric_mm1t9bt8"
+        excel_title: "Collected Amount in Rupees (Incl of GST.) (Masked)"
+        type: number
+        currency: INR
+        aliases: [collected, received, "payment received"]
+        note: "55.7% missing"
+      amount_to_bill_excl_gst:
+        monday_id: "numeric_mm1tpn7e"
+        excel_title: "Amount to be billed in Rs. (Exl. of GST) (Masked)"
+        type: number
+        currency: INR
+        aliases: [unbilled, "remaining to bill"]
+        note: "6 rows have negative values — likely credit notes"
+      amount_to_bill_incl_gst:
+        monday_id: "numeric_mm1t6a77"
+        excel_title: "Amount to be billed in Rs. (Incl. of GST) (Masked)"
+        type: number
+        currency: INR
+      amount_receivable:
+        monday_id: "numeric_mm1t612t"
+        excel_title: "Amount Receivable (Masked)"
+        type: number
+        currency: INR
+        aliases: [receivable, outstanding, AR]
+      ar_priority:
+        monday_id: "color_mm1trnxh"
+        excel_title: "AR Priority account"
+        type: text
+        dead: true
+        note: "94.3% missing — excluded"
+      quantity_ops:
+        monday_id: "numeric_mm1tdgqf"
+        excel_title: "Quantity by Ops"
+        type: number
+        note: "75.6% missing"
+      quantity_per_po:
+        monday_id: "dropdown_mm1ttewh"
+        excel_title: "Quantities as per PO"
+        type: quantity_with_unit
+        note: "Mixed units e.g. '5360 HA', '45days'"
+      quantity_billed:
+        monday_id: "numeric_mm1tbhj9"
+        excel_title: "Quantity billed (till date)"
+        type: number
+        note: "87% missing"
+      quantity_balance:
+        monday_id: "numeric_mm1tjwqf"
+        excel_title: "Balance in quantity"
+        type: number
+      invoice_status:
+        monday_id: "color_mm1t6ra5"
+        excel_title: "Invoice Status"
+        type: status
+        note: "36.4% missing"
+        canonical_values:
+          "Fully Billed":     ["Fully Billed"]
+          "Partially Billed": ["Partially Billed", "Billed- Visit 7", "Billed- Visit 6", "Billed- Visit 5", "Billed- Visit 4", "Billed- Visit 3", "Billed- Visit 2", "Billed- Visit 1"]
+          "Not Billed":       ["Not billed yet", "Not Billed"]
+          Stuck:              [Stuck]
+      expected_billing_month:
+        monday_id: "text_mm1thbmg"
+        excel_title: "Expected Billing Month"
+        type: text
+        dead: true
+        note: "100% empty — excluded"
+      actual_billing_month:
+        monday_id: "color_mm1tp9cv"
+        excel_title: "Actual Billing Month"
+        type: text
+        note: "60% missing"
+      actual_collection_month:
+        monday_id: "text_mm1txz6j"
+        excel_title: "Actual Collection Month"
+        type: text
+        dead: true
+        note: "100% empty — excluded"
+      wo_status:
+        monday_id: "color_mm1t98ft"
+        excel_title: "WO Status (billed)"
+        type: status
+        aliases: ["work order status"]
+        note: "42% missing"
+        canonical_values:
+          Closed: [Closed]
+          Open:   [Open]
+      collection_status:
+        monday_id: "text_mm1tgn9b"
+        excel_title: "Collection status"
+        type: text
+        dead: true
+        note: "100% empty — excluded"
+      collection_date:
+        monday_id: "text_mm1the80"
+        excel_title: "Collection Date"
+        type: text
+        dead: true
+        note: "100% empty — excluded"
+      billing_status:
+        monday_id: "color_mm1tmvve"
+        excel_title: "Billing Status"
+        type: status
+        note: "84% missing. 'BIlled' is a known typo in the data"
+        canonical_values:
+          Billed:             [BIlled, Billed]
+          "Partially Billed": ["Partially Billed"]
+          "Not Billable":     ["Not Billable"]
+          Stuck:              [Stuck]
+          "Update Required":  ["Update Required"]
+
+# Cross-board linking
+cross_board_linking:
+  boards: [deal_funnel, work_order]
+  primary_key: deal_name
+  secondary_keys: [owner_code, sector]
+  confidence_rules:
+    high:     "all 3 keys match"
+    medium:   "deal_name + 1 secondary key"
+    low:      "deal_name only"
+    no_match: "no deal_name overlap"
+  note: >
+    Client codes are incompatible (COMPANY vs WOCOMPANY_ scheme).
+    Use deal_name + owner_code + sector as composite join key.
